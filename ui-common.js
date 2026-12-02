@@ -56,19 +56,21 @@ export function renderCamIcons(){
   const el=$('camIcons');
   if(STATE.view!=='3d'){ el.innerHTML=''; return; }
   const items=[['oblique','Ferde'],['front','Elöl'],['top','Felül']];
-  el.innerHTML=items.map(([k,n])=>`<button class="railBtn" data-cam="${k}" style="width:auto;padding:0 10px;font-size:10.5px;${STATE.cam3d===k?'color:#fff;border-color:var(--acc);background:#2a1616cc':''}">${n}</button>`).join('');
+  el.innerHTML=items.map(([k,n])=>`<button class="railBtn" data-cam="${k}" style="min-width:auto;padding:8px 12px;font-size:11px;${STATE.cam3d===k?'color:#fff;border-color:var(--acc);background:var(--acc)':''}">${n}</button>`).join('');
   el.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{ STATE.cam3d=b.dataset.cam; A.setCam3dSub(STATE.cam3d); renderCamIcons(); });
 }
 export function renderLeftRail(){
   const el=$('leftRail');
   const t=STATE.plan.toggles;
-  const railBtn=(key,iconName,title,on)=>`<button class="railBtn ${on?'on':''}" data-rail="${key}" title="${title}">${icon(iconName,18)}</button>`;
-  let html = railBtn('home','home','Kezdőoldal (a terv megmarad)',false) + railBtn('dims','ruler','Méretek be/ki',t.dims) + railBtn('details','info','Részletek be/ki',t.details);
-  if(STATE.view==='3d') html += railBtn('open','door-open','Szekrény nyitása',t.cabinetsOpen);
-  if(STATE.view==='3d'||STATE.view==='wall') html += railBtn('hideCovering','scan','Takaró falak levágása',t.hideCovering);
-  html += railBtn('save','save','Mentés (Ctrl+S)',false);
-  html += railBtn('share','share-2','Megosztás',false);
-  html += railBtn('ai','sparkles','AI terv / Elmentem későbbre',false);
+  const railBtn=(key,iconName,label,title,on)=>`<button class="railBtn ${on?'on':''}" data-rail="${key}" title="${title}">${icon(iconName,18)}<span>${label}</span></button>`;
+  let html = railBtn('home','home','Kezdőoldal','Kezdőoldal (a terv megmarad)',false)
+    + railBtn('dims','ruler','Méretek','Méretek be/ki',t.dims)
+    + railBtn('details','info','Részletek','Részletek be/ki',t.details);
+  if(STATE.view==='3d') html += railBtn('open','door-open','Nyitás','Szekrény nyitása',t.cabinetsOpen);
+  if(STATE.view==='3d'||STATE.view==='wall') html += railBtn('hideCovering','scan','Falak','Takaró falak levágása',t.hideCovering);
+  html += railBtn('save','save','Mentés','Mentés (Ctrl+S)',false);
+  html += railBtn('share','share-2','Megosztás','Megosztás',false);
+  html += railBtn('ai','sparkles','AI terv','AI terv / Elmentem későbbre',false);
   el.innerHTML = `<button class="btn sm" id="btnSaveState" style="white-space:nowrap">${icon('save',14)} Még nincs mentve</button>` + html;
   A.updateSaveLabel();
   el.querySelectorAll('[data-rail]').forEach(b=>b.onclick=()=>{
@@ -245,18 +247,20 @@ function resolveWallOverlap(item, seg, tMM, halfWidth){
   });
   return Math.max(minT, Math.min(maxT, (lo+hi)/2));
 }
-export function snapItemToWalls(item){
-  const near=A.nearestWall(STATE.plan.room,{x:item.x,y:item.y});
-  const fpCheck=A.itemFootprint(item);
+export function applyLiveItemSnap(item, rawX, rawY){
+  // tisztán a "nyers" kurzor-pozícióból (rawX,rawY) számol – ez teszi lehetővé, hogy
+  // húzás KÖZBEN, élőben kövesse a fal- és szomszéd-illesztést (forgatás is élőben vált),
+  // nem csak elengedéskor.
+  const near=A.nearestWall(STATE.plan.room,{x:rawX,y:rawY});
+  const fp=A.itemFootprint(item);
   // a küszöböt a bútor mélységével is meg kell növelni: egy már a falhoz illesztett elem
   // közepe a fal vonalától d/2+falvastagság/2 távolságra van, ez önmagában meghaladhatja
   // az alap küszöböt (pl. 610 mm mély alsószekrénynél) – enélkül egy puszta kattintás
   // (ami újra meghívja ezt a függvényt) véletlenül "leválasztaná" a falról.
-  if(near && near.dist < SNAP_WALL_DIST+fpCheck.d/2){
+  if(near && near.dist < SNAP_WALL_DIST+fp.d/2){
     const segs=A.wallsOf(STATE.plan.room); const seg=segs[near.idx];
     const normDeg=wallInward(seg);
     const rad=normDeg*Math.PI/180;
-    const fp=fpCheck;
     // a fal mentén ne lógjon bele a sarkon lévő merőleges falba: a fél szélesség + kis hézag
     const edgeClear=(fp.w/2+CORNER_CLEARANCE)/seg.len;
     let tClamped = seg.len>fp.w ? Math.max(edgeClear, Math.min(1-edgeClear, near.t)) : 0.5;
@@ -270,9 +274,10 @@ export function snapItemToWalls(item){
     item.y = py+Math.sin(rad)*inset;
     item.rot = ((A.wallAngle(seg)*180/Math.PI)%360+360)%360;
   } else {
-    item.wallIndex=null;
+    item.x = rawX; item.y = rawY; item.wallIndex=null;
   }
 }
+export function snapItemToWalls(item){ applyLiveItemSnap(item, item.x, item.y); }
 
 const CORNER_CLEARANCE = 10; // mm – kis hézag a sarkoknál, hogy ne lógjon bele a derékszögű falba
 function projectOntoSeg(seg, x, y){
@@ -474,21 +479,18 @@ function onMove(e){
     A.rebuildRoom();
   } else if(dragState.kind==='item'){
     const it=STATE.plan.items.find(x=>x.id===dragState.id);
-    it.x=pt.x; it.y=pt.y;
-    const m=A.itemMeshes.get(it.id);
-    if(m){ const w=A.toWorld(it.x,it.y); m.group.position.set(w.x, mm(A.itemFloorOffset(it)), w.z); }
+    // élőben illeszkedik a falhoz/szomszédhoz már húzás közben is (nem csak elengedéskor) –
+    // a forgatás is azonnal vált, amint másik falhoz kerül a kurzor.
+    applyLiveItemSnap(it, pt.x, pt.y);
+    A.repositionItem(it);
   }
 }
 function onUp(e){
   if(dragState){
-    // csak akkor véglegesítjük (újra-illesztés, előzmény), ha ténylegesen történt húzás;
+    // csak akkor véglegesítjük (előzmény), ha ténylegesen történt húzás; a pozíció/forgatás
+    // már élőben, minden mozdulatnál frissült, itt nincs több teendő rajta.
     // egy puszta kattintás (kijelölés) ne mozdítsa/illessze újra az elemet.
     if(moved){
-      if(dragState.kind==='item'){
-        const it=STATE.plan.items.find(x=>x.id===dragState.id);
-        snapItemToWalls(it);
-        A.rebuildItem(it);
-      }
       A.pushHistory();
     }
     if(STATE.view==='3d') A.controls.enabled=true;

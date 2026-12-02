@@ -344,7 +344,9 @@ export function buildCabinet(cfg){
       z0:zc-(Math.min(HB.d,topD-80)-34)/2,z1:zc+(Math.min(HB.d,topD-80)-34)/2});
     cuts.sort((a,b)=>a.x0-b.x0);
     const slab=(w,d,cx,cz)=>{ if(w<=1||d<=1) return;
-      const m=box(w,K.topT,d,tm,1); m.position.set(mm(cx),mm(yTop-K.topT/2),mm(cz)); G.add(m); };
+      // r=0: nincs lekerekítés az élen, így két szomszédos szekrény munkalapja
+      // varrat nélkül, egybefüggően illeszkedik egymáshoz
+      const m=box(w,K.topT,d,tm,0); m.position.set(mm(cx),mm(yTop-K.topT/2),mm(cz)); G.add(m); };
     let xc=-W/2;
     cuts.forEach(c=>{
       slab(c.x0-xc,topD,(xc+c.x0)/2,zc);

@@ -328,7 +328,7 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true;
 
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x15171a);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xe8eaed);
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 
@@ -413,6 +413,15 @@ function rebuildItem(item){
   itemsHolder.add(built.group);
   itemMeshes.set(item.id, {group:built.group, movers:built.movers, openT: STATE.plan.toggles.cabinetsOpen?1:0});
   applySelectionHighlight();
+}
+function repositionItem(item){
+  // csak a pozíciót/forgatást frissíti, geometria-újraépítés nélkül – ez teszi lehetővé,
+  // hogy húzás közben élőben, gördülékenyen kövesse a fal-/szomszéd-illesztést
+  const m=itemMeshes.get(item.id);
+  if(!m) return;
+  const w=toWorld(item.x,item.y);
+  m.group.position.set(w.x, mm(itemFloorOffset(item)), w.z);
+  m.group.rotation.y=-(item.rot||0)*Math.PI/180;
 }
 function rebuildAllItems(){
   itemsHolder.clear(); itemMeshes.clear();
@@ -525,7 +534,7 @@ export {
   roomCenterMM, toWorld, toRoom, wallsOf, wallAngle, nearestWall, rayToWalls, cardinalDistances,
   itemFootprint, itemFamily, itemFloorOffset,
   renderer, scene, persp, ortho, controls,
-  rebuildRoom, rebuildItem, rebuildAllItems, fullRebuild, applySelectionHighlight,
+  rebuildRoom, rebuildItem, rebuildAllItems, repositionItem, fullRebuild, applySelectionHighlight,
   roomBoundsMM, frameCameraToRoom, setCam3dSub, setWallViewCamera, resize,
   itemMeshes, roomGroupHolder, itemsHolder
 };

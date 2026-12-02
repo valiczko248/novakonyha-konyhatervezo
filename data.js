@@ -171,51 +171,13 @@ export const CARCASS_SKU = {
   'Evogloss Fehér Matt':'EFT','Kasmír':'KAS','Mint Green':'MGR','Sonoma':'SON'
 };
 
-/* ===================== EGYÉB KATEGÓRIÁK (egyszerűsített, demó tételek) ===================== */
-export const EXTRA_CATALOG = [
-  // Páraelszívók – szabadon álló
-  {id:'hood_flavio',  cat:'hoodFree', n:'Flavio szabadon álló páraelszívó',   sku:'HOOD-FLAVIO-BK',   w:900,d:500,h:950, mountH:1450, price:89990, color:0x1b1c1e, stock:'ok'},
-  {id:'hood_essenza', cat:'hoodFree', n:'Essenza 60 szabadon álló páraelszívó',sku:'HOOD-ESSENZA-60', w:600,d:450,h:950, mountH:1450, price:74990, color:0xd7dadd, stock:'ok'},
-  {id:'hood_treviso', cat:'hoodFree', n:'Treviso 60 szabadon álló páraelszívó',sku:'HOOD-TREVISO-60', w:600,d:450,h:950, mountH:1450, price:79990, color:0xc6cace, stock:'ok'},
-  // Étkezőgarnitúrák
-  {id:'set_merlo',  cat:'diningSet', n:'Merlo étkezőgarnitúra 4+1',  sku:'SET-MERLO-41',  w:1800,d:1800,h:800, price:189990, color:0x8a6c4e, stock:'ok'},
-  {id:'set_mezza',  cat:'diningSet', n:'Mezza étkezőgarnitúra 4+1',  sku:'SET-MEZZA-41',  w:1700,d:1700,h:800, price:164990, color:0x6f5a44, stock:'ok'},
-  {id:'set_karin',  cat:'diningSet', n:'Karin étkezőgarnitúra 6+1',  sku:'SET-KARIN-61',  w:2200,d:1800,h:800, price:249990, color:0x7a5f44, stock:'ok'},
-  {id:'set_midori', cat:'diningSet', n:'Midori étkezőgarnitúra 4+1', sku:'SET-MIDORI-41', w:1800,d:1700,h:800, price:179990, color:0x5e6f5a, stock:'ok'},
-  {id:'set_verna',  cat:'diningSet', n:'Verna étkezőgarnitúra 6+1',  sku:'SET-VERNA-61',  w:2200,d:1800,h:800, price:259990, color:0x4b4b4b, stock:'ok'},
-  {id:'set_nikol',  cat:'diningSet', n:'Nikol étkezőgarnitúra 4+1',  sku:'SET-NIKOL-41',  w:1800,d:1700,h:800, price:169990, color:0xcdbda8, stock:'ok'},
-  // Étkezőasztalok
-  {id:'table_riona', cat:'diningTable', n:'Riona étkezőasztal 120 cm', sku:'TBL-RIONA-120', w:1200,d:800,h:750, price:64990, color:0x8a6c4e, stock:'ok'},
-  // Étkezőszékek
-  {id:'chair_tino_red',   cat:'diningChair', n:'Tino NOVA szék – piros',    sku:'CHR-TINO-RED',   w:450,d:500,h:850, price:24990, color:0xb0423a, stock:'ok'},
-  {id:'chair_tino_grey',  cat:'diningChair', n:'Tino NOVA szék – szürke',   sku:'CHR-TINO-GRY',   w:450,d:500,h:850, price:24990, color:0x8b8f93, stock:'ok'},
-  {id:'chair_tino_green', cat:'diningChair', n:'Tino NOVA szék – zöld',     sku:'CHR-TINO-GRN',   w:450,d:500,h:850, price:24990, color:0x5e6f5a, stock:'ok'},
-  {id:'chair_tino_mustard',cat:'diningChair',n:'Tino NOVA szék – mustár',   sku:'CHR-TINO-MST',   w:450,d:500,h:850, price:24990, color:0xc6962f, stock:'ok'},
-  {id:'chair_tino_black', cat:'diningChair', n:'Tino NOVA szék – fekete',   sku:'CHR-TINO-BLK',   w:450,d:500,h:850, price:24990, color:0x222222, stock:'ok'},
-  {id:'chair_tino_beige', cat:'diningChair', n:'Tino NOVA szék – bézs',     sku:'CHR-TINO-BEI',   w:450,d:500,h:850, price:24990, color:0xcdbda8, stock:'ok'},
-  {id:'chair_tino_blue',  cat:'diningChair', n:'Tino NOVA szék – kék',      sku:'CHR-TINO-BLU',   w:450,d:500,h:850, price:24990, color:0x3b5a7a, stock:'ok'},
-  // Fali tárolók – Boxie sorozat
-  {id:'boxie_40_1a_blue',  cat:'wallStorage', n:'Boxie 40 1 ajtós – kék',      sku:'BOX-40-1A-BLU', w:400,d:250,h:350, mountH:1800, price:16990, color:0x3b5a7a, stock:'ok'},
-  {id:'boxie_60_1a_white', cat:'wallStorage', n:'Boxie 60 1 ajtós – fehér',    sku:'BOX-60-1A-WHT', w:600,d:250,h:350, mountH:1800, price:19990, color:0xf2f2f0, stock:'ok'},
-  {id:'boxie_80_1a_ant',   cat:'wallStorage', n:'Boxie 80 1 ajtós – antracit', sku:'BOX-80-1A-ANT', w:800,d:250,h:350, mountH:1800, price:23990, color:0x3b3b3b, stock:'out'},
-  {id:'boxie_40_2f_yellow',cat:'wallStorage', n:'Boxie 40 2 fiókos – sárga',   sku:'BOX-40-2F-YEL', w:400,d:250,h:350, mountH:1800, price:17990, color:0xd9b23a, stock:'out'},
-  {id:'boxie_60_2f_petrol',cat:'wallStorage', n:'Boxie 60 2 fiókos – petrolkék',sku:'BOX-60-2F-PET',w:600,d:250,h:350, mountH:1800, price:20990, color:0x2a6f78, stock:'ok'},
-  {id:'boxie_80_2f_green', cat:'wallStorage', n:'Boxie 80 2 fiókos – zöld',    sku:'BOX-80-2F-GRN', w:800,d:250,h:350, mountH:1800, price:24990, color:0x5e6f5a, stock:'out'},
-  {id:'boxie_40_open_sonoma',cat:'wallStorage',n:'Boxie 40 nyitott – sonoma tölgy',sku:'BOX-40-OP-SON',w:400,d:250,h:350, mountH:1800, price:14990, color:0xbea68e, stock:'ok'},
-  {id:'boxie_60_open_pink',cat:'wallStorage', n:'Boxie 60 nyitott – pink',     sku:'BOX-60-OP-PNK', w:600,d:250,h:350, mountH:1800, price:17990, color:0xcf8ea0, stock:'ok'},
-  // Szabadon álló hűtők és fagyasztók
-  {id:'fridge_top',   cat:'freeFridge', n:'HOMEFORT felülfagyasztós hűtő', sku:'HOMEFORT-RT-TOP', w:600,d:650,h:1750, price:149990, color:0xe8e8e6, stock:'ok'},
-  {id:'fridge_bottom', cat:'freeFridge', n:'HOMEFORT alulfagyasztós hűtő', sku:'HOMEFORT-RT-BOT', w:600,d:650,h:1850, price:169990, color:0xe8e8e6, stock:'ok'},
-  {id:'fridge_1door', cat:'freeFridge', n:'HOMEFORT egyajtós hűtő',       sku:'HOMEFORT-RT-1D',  w:550,d:600,h:1450, price:119990, color:0xe8e8e6, stock:'ok'},
-  {id:'freezer_std',  cat:'freeFridge', n:'HOMEFORT álló fagyasztó',      sku:'HOMEFORT-FZ',     w:600,d:650,h:1750, price:159990, color:0xe8e8e6, stock:'rendel'},
-  // Tervezési modellek – csak látványelem, nem rendelhető
-  {id:'design_beko_dw', cat:'designOnly', n:'Beko mosogatógép (látványelem)', sku:'DESIGN-BEKO-DW', w:598,d:570,h:815, price:0, color:0xe8e8e6, designOnly:1},
-  {id:'design_beko_fr', cat:'designOnly', n:'Beko hűtő (látványelem)',       sku:'DESIGN-BEKO-FR', w:595,d:650,h:1850,price:0, color:0xe8e8e6, designOnly:1},
-  {id:'design_washer',  cat:'designOnly', n:'Mosógép (látványelem)',         sku:'DESIGN-WASH',    w:600,d:600,h:850, price:0, color:0xdedede, designOnly:1},
-  {id:'design_dryer',   cat:'designOnly', n:'Szárítógép (látványelem)',      sku:'DESIGN-DRYER',   w:600,d:600,h:850, price:0, color:0xdedede, designOnly:1},
-  {id:'design_sofa',    cat:'designOnly', n:'Varga Steel kanapé (látványelem)',sku:'DESIGN-SOFA',  w:2000,d:900,h:800, price:0, color:0x6f5a44, designOnly:1},
-  {id:'design_armchair',cat:'designOnly', n:'Glam fotel (látványelem)',      sku:'DESIGN-ARM',     w:800,d:800,h:850, price:0, color:0x8a6c4e, designOnly:1}
-];
+/* ===================== EGYÉB KATEGÓRIÁK (demó tételek) =====================
+   Megjegyzés: a korábbi, egyszerű színes dobozként megjelenő "extra" kategóriák
+   (étkezőgarnitúrák, székek, Boxie fali tárolók, szabadon álló hűtők, tervezési
+   modellek) kikerültek – rosszul mutattak 3D-ben és nem tartoztak a konyhabútor
+   katalógus magjához. Csak a valóban kidolgozott (buildCabinet-alapú vagy ikonos)
+   kategóriák maradtak. */
+export const EXTRA_CATALOG = [];
 
 export const CATEGORIES = [
   {k:'all',   n:'Összes'},
@@ -224,14 +186,7 @@ export const CATEGORIES = [
   {k:'tall',  n:'Kamrák'},
   {k:'sink',  n:'Mosogatótálcák'},
   {k:'faucet',n:'Csaptelepek'},
-  {k:'appliance', n:'Gépek'},
-  {k:'hoodFree', n:'Páraelszívók'},
-  {k:'diningSet', n:'Étkezőgarnitúrák'},
-  {k:'diningTable', n:'Étkezőasztalok'},
-  {k:'diningChair', n:'Étkezőszékek'},
-  {k:'wallStorage', n:'Fali tárolók'},
-  {k:'freeFridge', n:'Szabadon álló hűtők és fagyasztók'},
-  {k:'designOnly', n:'Tervezési modellek'}
+  {k:'appliance', n:'Gépek'}
 ];
 
 /* Összeállítások (step2 "Összeállítások" fül) */

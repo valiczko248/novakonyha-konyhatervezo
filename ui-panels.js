@@ -19,7 +19,7 @@ thumbR.outputColorSpace=THREE.SRGBColorSpace;
 thumbR.toneMapping=THREE.ACESFilmicToneMapping; thumbR.toneMappingExposure=1.05;
 const tpmrem=new THREE.PMREMGenerator(thumbR);
 const tENV=tpmrem.fromScene(new RoomEnvironment(),0.04).texture;
-const thumbScene=new THREE.Scene(); thumbScene.background=new THREE.Color(0x1a1d21); thumbScene.environment=tENV;
+const thumbScene=new THREE.Scene(); thumbScene.background=new THREE.Color(0xeef0f2); thumbScene.environment=tENV;
 thumbScene.add(new THREE.HemisphereLight(0xdfe7f2,0x3a3d42,0.65));
 const tKey=new THREE.DirectionalLight(0xffffff,1.5); tKey.position.set(2.4,3.6,2.6); thumbScene.add(tKey);
 const thumbCam=new THREE.PerspectiveCamera(32,1,0.05,60);
