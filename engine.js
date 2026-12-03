@@ -198,7 +198,7 @@ export function buildCabinet(cfg){
       const hy=cfg.family==='wall'?-sh/2+hl/2+55:(cfg.family==='tall'?0:sh/2-hl/2-55);
       hh.position.set(mm(-hinge*(dw/2-45)),mm(hy),mm(K.panel/2+22)); panel.add(hh);
       pivot.add(panel); fg.add(pivot);
-      movers.push({node:pivot,kind:'door',dir:hinge});
+      movers.push({node:pivot,kind:'door',dir:-hinge});
     };
     mkFace(-W/2+arm+faceA/2,-D/2+arm,0,faceA,1);
     mkFace(-W/2+arm,-D/2+arm+faceB/2,Math.PI/2,faceB,-1);
@@ -468,7 +468,13 @@ export function buildRoomGroup(room, matDefs){
                                   : new THREE.MeshStandardMaterial({color:floorDef.hex,roughness:0.8});
 
   // padló – polygon shape
-  const shape=new THREE.Shape(room.corners.map(p=>new THREE.Vector2(mm(p.x-c.x),mm(p.y-c.y))));
+  // FONTOS: a Shape saját (x,y) síkja a room (x,y) síkjának felel meg, de a
+  // room.y tengely a világ +Z tengelyére képeződik (lásd toWorld()), míg a
+  // Shape "y" tengelye rotateX(-90°) után negálás nélkül a világ -Z-re
+  // képeződne — emiatt a padló a Z tengely mentén TÜKRÖZVE jelent meg a
+  // falakhoz/bútorokhoz képest (szimmetrikus téglalapnál ez észrevehetetlen,
+  // de L/U alakú vagy átméretezett helyiségnél szétcsúszik a padló és a fal).
+  const shape=new THREE.Shape(room.corners.map(p=>new THREE.Vector2(mm(p.x-c.x),-mm(p.y-c.y))));
   const floorGeo=new THREE.ShapeGeometry(shape);
   floorGeo.rotateX(-Math.PI/2);
   // UV az X/Z síkra
@@ -476,6 +482,11 @@ export function buildRoomGroup(room, matDefs){
     const pos=floorGeo.attributes.position, uv=floorGeo.attributes.uv;
     for(let i=0;i<pos.count;i++){ uv.setXY(i, pos.getX(i)*1.3, pos.getZ(i)*1.3); }
   }
+  // a fenti Y-negálás megfordítja a sokszög körüljárási irányát, ami a
+  // generált normált lefelé fordítaná — a padlót soha nem nézzük alulról,
+  // ezért mindkét oldalról láthatóvá tesszük, hogy felülnézetben is
+  // helyesen (és nem feketén) jelenjen meg.
+  floorMat.side=THREE.DoubleSide;
   const floor=new THREE.Mesh(floorGeo, floorMat); floor.receiveShadow=true; G.add(floor);
 
   // falak + nyílászárók kivágásokkal

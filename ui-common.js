@@ -160,7 +160,7 @@ function hitUtility(e){
   (STATE.plan.room.utilities||[]).forEach(u=>{
     const s=projectToScreen(u.x,u.y, u.height);
     const d=Math.hypot(s.x-p.x,s.y-p.y);
-    if(d<16 && (!best||d<best.d)) best={id:u.id,d};
+    if(d<22 && (!best||d<best.d)) best={id:u.id,d};
   });
   return best?best.id:null;
 }
@@ -246,6 +246,32 @@ function resolveWallOverlap(item, seg, tMM, halfWidth){
     }
   });
   return Math.max(minT, Math.min(maxT, (lo+hi)/2));
+}
+function resolveOpeningOverlap(opening, seg, offset){
+  let lo=offset, hi=offset+opening.width;
+  const maxT=seg.len;
+  STATE.plan.room.openings.forEach(o=>{
+    if(o.id===opening.id || o.wallIndex!==opening.wallIndex) return;
+    const oLo=o.offset, oHi=o.offset+o.width;
+    if(lo<oHi && hi>oLo){
+      const center=(lo+hi)/2;
+      const leftLo=oLo-opening.width, leftHi=oLo;
+      const rightLo=oHi, rightHi=oHi+opening.width;
+      // csak akkor választható egy irány, ha a nyílászáró ténylegesen elfér ott a
+      // fal határain belül – enélkül egy "túl szűk" push (pl. a fal végéhez közel)
+      // kieshetne a falból, amit a végső clamp visszarángatna az ütköző helyre.
+      const leftOk=leftLo>=0, rightOk=rightHi<=maxT;
+      if(leftOk && rightOk){
+        const distLeft=Math.abs(center-(leftLo+opening.width/2));
+        const distRight=Math.abs(center-(rightLo+opening.width/2));
+        if(distLeft<=distRight){ lo=leftLo; hi=leftHi; } else { lo=rightLo; hi=rightHi; }
+      } else if(leftOk){ lo=leftLo; hi=leftHi; }
+      else if(rightOk){ lo=rightLo; hi=rightHi; }
+      // ha egyik irányba sem fér el (túl rövid a fal), marad az ütköző pozíción –
+      // ennél jobb hely nincs ezen a falon.
+    }
+  });
+  return Math.max(0, Math.min(maxT-opening.width, lo));
 }
 export function applyLiveItemSnap(item, rawX, rawY){
   // tisztán a "nyers" kurzor-pozícióból (rawX,rawY) számol – ez teszi lehetővé, hogy
@@ -470,11 +496,21 @@ function onMove(e){
     A.rebuildRoom();
   } else if(dragState.kind==='opening'){
     const o=STATE.plan.room.openings.find(x=>x.id===dragState.id);
+    // ha a kurzor egy MÁSIK falhoz közel van, és az elfér ott, átvált a nyílászáró
+    // fala – korábban az offset mindig az eredeti o.wallIndex falán maradt, így
+    // nem lehetett másik falra áthúzni.
+    const near=A.nearestWall(STATE.plan.room, pt);
+    if(near && near.idx!==o.wallIndex && near.dist<SNAP_WALL_DIST && near.len>=o.width){
+      o.wallIndex=near.idx;
+    }
     const seg=A.wallsOf(STATE.plan.room)[o.wallIndex];
     const dx=seg.b.x-seg.a.x, dy=seg.b.y-seg.a.y, len2=dx*dx+dy*dy||1;
     const t=((pt.x-seg.a.x)*dx+(pt.y-seg.a.y)*dy)/len2;
     let offset=t*seg.len - o.width/2;
     offset=Math.max(0, Math.min(seg.len-o.width, offset));
+    // nem lehet másik, ugyanazon a falon lévő nyílászáróra ráhúzni – ha átfedne,
+    // a legközelebbi szabad helyre csúsztatjuk.
+    offset=resolveOpeningOverlap(o, seg, offset);
     o.offset=Math.round(offset/10)*10;
     A.rebuildRoom();
   } else if(dragState.kind==='item'){

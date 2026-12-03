@@ -380,11 +380,24 @@ function rebuildRoom(){
     mesh.castShadow=true;
     roomGroupHolder.add(mesh);
   });
-  // közműjelölések
+  // közműjelölések – korábban egy apró (80mm átmérő, 14mm vastag), mindig a világ
+  // Z tengelye felé néző korong volt: az ezzel nem párhuzamos falaknál (pl. L/U alakú
+  // szoba oldalfalai) élével fordult a szemlélő felé, gyakorlatilag láthatatlanul.
+  // Most jóval nagyobb, mindkét oldalról látható (DoubleSide), és a legközelebbi fal
+  // felé fordítva (mint egy fali kapcsoló/konnektor-lap) – alacsony (pl. lefolyó)
+  // jelölésnél pedig inkább padlóra fektetve, felülnézetből jól láthatóan.
   (room.utilities||[]).forEach(u=>{
     const colMap={outlet:0xe4322b,switch:0xe0a53a,water:0x3f8fb2,drain:0x6a7179,vent:0x8fb8a8};
-    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(mm(40),mm(40),mm(14),20), E.genericMat(colMap[u.type]||0xffffff));
-    mesh.rotation.x=Math.PI/2;
+    const mat=E.genericMat(colMap[u.type]||0xffffff); mat.side=THREE.DoubleSide;
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(mm(90),mm(90),mm(22),24), mat);
+    const floorMounted = u.height<150;
+    if(floorMounted){
+      // padlóra szerelt jelölés (pl. lefolyó) – vízszintesen fekszik, felülről látszik
+    } else {
+      const near=nearestWall(room,{x:u.x,y:u.y});
+      mesh.rotation.x=Math.PI/2;
+      if(near) mesh.rotation.y=-near.ang;
+    }
     const w=toWorld(u.x,u.y);
     mesh.position.set(w.x, mm(u.height), w.z);
     mesh.userData={utilityId:u.id};
@@ -466,7 +479,12 @@ function setCam3dSub(sub, r){
   controls.target.set(0,h*0.4,0);
   if(sub==='front'){ persp.position.set(0, h*0.52, hz*0.92); }
   else if(sub==='top'){ persp.position.set(0.001, r*1.7, 0.001); }
-  else { persp.position.set(hx*0.9, h*0.85, hz*0.9); }
+  // "ferde" (alapértelmezett induló) nézet: elég messziről induljon, hogy az
+  // egész helyiség beleférjen — korábban hx/hz (fél szélesség/mélység) alapján
+  // számolt, túl közeli pozícióból indult (szinte az egyik sarokba lógott be a
+  // kamera induláskor), ezért most a teljes r (szoba legnagyobb mérete) alapján,
+  // nagyobb távolságra helyezzük.
+  else { persp.position.set(r*0.95, Math.max(h, r*0.6), r*0.95); }
   controls.update();
 }
 function setWallViewCamera(){

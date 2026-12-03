@@ -168,17 +168,28 @@ function bindTab1(){
 }
 function bindPlan(){
   const h=$('howToMeasure'); if(h) h.onclick=()=>{ const b=$('howToBox'); b.style.display=b.style.display==='none'?'block':'none'; };
-  document.querySelectorAll('[data-wall-len]').forEach(inp=>inp.onchange=()=>{
+  // oninput (nem csak onchange): a fal/mennyezet/vastagság érték ÉLŐBEN, minden
+  // beírt számjegynél frissítse a 3D/2D nézetet, ne csak akkor, ha a mező elveszti
+  // a fókuszt (korábban csak "onchange" volt, ami blur-ig várt – ez tűnt úgy, mintha
+  // a méretváltoztatás csak "töltés után" (újratöltéskor/fókuszvesztéskor) élne).
+  document.querySelectorAll('[data-wall-len]').forEach(inp=>inp.oninput=()=>{
     const i=parseInt(inp.dataset.wallLen);
     const room=STATE.plan.room, segs=A.wallsOf(room);
     const seg=segs[i]; const newLen=Math.max(300,parseFloat(inp.value)||seg.len);
     const ang=A.wallAngle(seg);
     const ib=(i+1)%room.corners.length;
     room.corners[ib]={x:room.corners[i].x+Math.cos(ang)*newLen, y:room.corners[i].y+Math.sin(ang)*newLen};
-    A.fullRebuild(); A.pushHistory(); renderAllUI();
+    A.fullRebuild();
   });
-  const ch=$('ceilingH'); if(ch) ch.onchange=()=>{ STATE.plan.room.ceilingHeight=Math.max(2000,parseFloat(ch.value)||2700); A.fullRebuild(); A.pushHistory(); };
-  const wt=$('wallThk'); if(wt) wt.onchange=()=>{ STATE.plan.room.wallThickness=Math.max(60,parseFloat(wt.value)||120); A.fullRebuild(); A.pushHistory(); };
+  document.querySelectorAll('[data-wall-len]').forEach(inp=>inp.onchange=()=>{ A.pushHistory(); renderAllUI(); });
+  const ch=$('ceilingH'); if(ch){
+    ch.oninput=()=>{ STATE.plan.room.ceilingHeight=Math.max(2000,parseFloat(ch.value)||2700); A.fullRebuild(); };
+    ch.onchange=()=>{ A.pushHistory(); };
+  }
+  const wt=$('wallThk'); if(wt){
+    wt.oninput=()=>{ STATE.plan.room.wallThickness=Math.max(60,parseFloat(wt.value)||120); A.fullRebuild(); };
+    wt.onchange=()=>{ A.pushHistory(); };
+  }
   document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{
     if(b.dataset.shape==='custom'){ U.startCustomDraw(); return; }
     STATE.plan.room=A.newRoom(b.dataset.shape);
